@@ -73,7 +73,11 @@ jobs:
       - name: Build tidal
         run: cmake --build build -j
 
+      # RawWeatherDatum converts UTC to local time; the tests expect Pacific time
+      # (the tide station's zone), but runners default to UTC.
       - name: Run tests
+        env:
+          TZ: America/Los_Angeles
         run: ./build/tests/tests
 
       - name: Upload binary
