@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.18)
 project(tidal VERSION 0.2)
 
+option(TIDAL_XTESTING "Write rendered frames to /tmp/fb instead of /dev/fb0" OFF)
+
 find_package(Boost 1.83 REQUIRED)
 find_package(Catch2 3 REQUIRED)
 find_package(OpenSSL REQUIRED)
@@ -89,3 +91,7 @@ target_link_libraries(tidal
     OpenSSL::SSL
     OpenSSL::Crypto
 )
+
+if(TIDAL_XTESTING)
+    target_compile_definitions(tidal PRIVATE XTESTING)
+endif()

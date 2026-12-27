@@ -68,7 +68,7 @@ jobs:
           sudo install -D -m 644 libgraphLib.a /usr/local/lib/libgraphLib.a
 
       - name: Configure tidal
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DTIDAL_XTESTING=OFF
 
       - name: Build tidal
         run: cmake --build build -j
