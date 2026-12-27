@@ -1,8 +1,18 @@
-cmake_minimum_required(VERSION 3.17)
+cmake_minimum_required(VERSION 3.18)
 project(tidal VERSION 0.2)
+
+option(TIDAL_XTESTING "Write rendered frames to /tmp/fb instead of /dev/fb0" OFF)
 
 find_package(Boost 1.83 REQUIRED)
 find_package(Catch2 3 REQUIRED)
+find_package(OpenSSL REQUIRED)
+
+# lunar (https://github.com/ciroque/lunar) and graphLib are installed under /usr/local by default.
+# lunar's static library gets a "-d" suffix when built as Debug, so accept either name.
+find_path(LUNAR_INCLUDE_DIR lunar.h PATH_SUFFIXES lunar REQUIRED)
+find_library(LUNAR_LIBRARY NAMES lunarstatic lunarstatic-d REQUIRED)
+find_path(GRAPHLIB_INCLUDE_DIR graphLib.h PATH_SUFFIXES graphLib REQUIRED)
+find_library(GRAPHLIB_LIBRARY NAMES graphLib REQUIRED)
 
 configure_file(TidalConfig.h.in TidalConfig.h)
 
@@ -63,17 +73,25 @@ add_executable(tidal
         src/app/models/weather/RunLengthEncoding.cpp
         src/app/models/weather/RunLengthEncoding.h src/app/models/utils/TimeSeries.cpp src/app/models/utils/TimeSeries.h)
 
-include_directories( ${Boost_INCLUDE_DIR} /usr/local/include /usr/local/Cellar/openssl@1.1/1.1.1g/include/)
-target_include_directories(tidal PUBLIC "${PROJECT_BINARY_DIR}" /usr/local/include/lunar /usr/local/include/graphLib)
+include_directories(${Boost_INCLUDE_DIR})
+target_include_directories(tidal PUBLIC
+        "${PROJECT_BINARY_DIR}"
+        "${PROJECT_SOURCE_DIR}"
+        "${LUNAR_INCLUDE_DIR}"
+        "${GRAPHLIB_INCLUDE_DIR}")
 
 target_link_libraries(tidal
         PUBLIC
-        /usr/local/lib/liblunarstatic.a
-        /usr/local/lib/libgraphLib.a
+        ${LUNAR_LIBRARY}
+        ${GRAPHLIB_LIBRARY}
         pthread)
 target_link_libraries(tidal
     LINK_PUBLIC
     ${Boost_LIBRARIES}
-    ssl
-    crypto
+    OpenSSL::SSL
+    OpenSSL::Crypto
 )
+
+if(TIDAL_XTESTING)
+    target_compile_definitions(tidal PRIVATE XTESTING)
+endif()

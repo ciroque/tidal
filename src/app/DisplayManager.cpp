@@ -6,7 +6,8 @@
 #include "graphLib.h"
 #include "src/app/models/DisplayData.h"
 #include "FrameBufferOpenException.h"
-//#define XTESTING
+
+// XTESTING (CMake: -DTIDAL_XTESTING=ON) writes frames to /tmp/fb instead of the real framebuffer.
 
 using namespace boost::adaptors;
 
@@ -36,13 +37,13 @@ void DisplayManager::DrawMoonPhase(float centerx, float centery, float radius, f
 
 void DisplayManager::CopyBuffer()
 {
-    const std::string FrameBufferName = "/dev/fb0";
-
 #ifdef XTESTING
-    FILE *frameBuffer = fopen("/tmp/fb", "w");
+    const std::string FrameBufferName = "/tmp/fb";
 #else
-    FILE *frameBuffer = fopen(FrameBufferName.c_str(), "w");
+    const std::string FrameBufferName = "/dev/fb0";
 #endif
+
+    FILE *frameBuffer = fopen(FrameBufferName.c_str(), "w");
     if(frameBuffer == nullptr) {
         throw FrameBufferOpenException(FrameBufferName);
     }
