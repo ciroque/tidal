@@ -1,0 +1,87 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pin dependencies so builds are reproducible; bump these deliberately.
+  LUNAR_REF: c05266d5088a40fe011be8753c7a170bfe58c823
+  GRAPHLIB_REF: 638b9369a9a1e02915a7cd763e3aea8730e3aae5
+
+jobs:
+  build:
+    # The display Pi is Arch Linux ARM on aarch64. Arch is rolling, so its glibc,
+    # libstdc++ and OpenSSL are at least as new as Ubuntu 24.04's and this binary runs there.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout tidal
+        uses: actions/checkout@v7
+
+      - name: Checkout lunar
+        uses: actions/checkout@v7
+        with:
+          repository: ciroque/lunar
+          ref: ${{ env.LUNAR_REF }}
+          path: deps/lunar
+
+      - name: Checkout graphLib (private)
+        uses: actions/checkout@v7
+        with:
+          repository: ciroque/graphLib
+          ref: ${{ env.GRAPHLIB_REF }}
+          path: deps/graphLib
+          ssh-key: ${{ secrets.GRAPHLIB_DEPLOY_KEY }}
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake g++ libboost-dev libssl-dev catch2
+
+      # Only the static library target is built: lunar's own tests use an old
+      # bundled catch.hpp that does not compile against current glibc.
+      - name: Build and install lunar
+        run: |
+          cmake -S deps/lunar -B deps/lunar/build \
+            -DCMAKE_BUILD_TYPE=Release -DLUNAR_BUILD_SHARED=OFF
+          cmake --build deps/lunar/build --target lunarstatic -j
+          sudo install -D -m 644 deps/lunar/lib/include/lunar/lunar.h /usr/local/include/lunar/lunar.h
+          sudo install -D -m 644 deps/lunar/build/lib/liblunarstatic.a /usr/local/lib/liblunarstatic.a
+
+      - name: Build and install graphLib
+        working-directory: deps/graphLib
+        run: |
+          gcc -O2 -c graphLib.c -o graphLib.o
+          ar rcs libgraphLib.a graphLib.o
+          sudo install -D -m 644 graphLib.h /usr/local/include/graphLib/graphLib.h
+          sudo install -D -m 644 charmap.h /usr/local/include/graphLib/charmap.h
+          sudo install -D -m 644 libgraphLib.a /usr/local/lib/libgraphLib.a
+
+      - name: Configure tidal
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build tidal
+        run: cmake --build build -j
+
+      - name: Run tests
+        run: ./build/tests/tests
+
+      - name: Upload binary
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v7
+        with:
+          name: tidal-aarch64-${{ github.sha }}
+          path: |
+            build/tidal
+            tidal.config
+          if-no-files-found: error

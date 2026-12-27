@@ -15,4 +15,5 @@ add_executable(
         ../src/app/models/weather/RunLengthEncoding.cpp
         ../src/app/models/weather/
 )
+target_include_directories(tests PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
