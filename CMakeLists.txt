@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(tidal VERSION 0.2.0)
+project(tidal VERSION 0.2.1)
 
 option(TIDAL_XTESTING "Write rendered frames to /tmp/fb instead of /dev/fb0" OFF)
 
@@ -25,6 +25,8 @@ add_executable(tidal
         src/main.cpp
         src/app/Application.cpp
         src/app/Application.h
+        src/app/ConsoleGraphicsMode.cpp
+        src/app/ConsoleGraphicsMode.h
         src/app/retrievers/TideRetriever.cpp
         src/app/retrievers/TideRetriever.h
         src/app/retrievers/WeatherRetriever.cpp

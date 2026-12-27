@@ -1,0 +1,22 @@
+[Unit]
+Description=tidal tide, moon and weather display
+Documentation=https://github.com/ciroque/tidal
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service getty@tty1.service
+# tidal owns tty1 for the display: don't run a login prompt on it.
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+# Runs as root: writing /dev/fb0 and switching tty1 to graphics mode (CAP_SYS_TTY_CONFIG) need it.
+WorkingDirectory=/opt/tidal
+ExecStart=/opt/tidal/tidal
+# Logs go to the journal (journalctl -u tidal), never to the screen.
+StandardOutput=journal
+StandardError=journal
+# tidal can exit with status 0 after an error, so restart whatever the exit status.
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -31,5 +31,7 @@ AppConfig AppConfig::Load(std::string path)
     reader->getValue("weather.gridX", config.weatherNwsGridX);
     reader->getValue("weather.gridY", config.weatherNwsGridY);
 
+    reader->getValue("display.tty", config.displayTty);
+
     return config;
 }

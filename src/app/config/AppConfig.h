@@ -24,6 +24,9 @@ private:
     std::string weatherNwsGridX;
     std::string weatherNwsGridY;
 
+    // Virtual terminal shown on the display; put into graphics mode so console text can't draw over tidal.
+    std::string displayTty = "/dev/tty1";
+
 public:
     [[nodiscard]] inline int getDaysToDisplay() const { return daysToDisplay; }
 
@@ -39,6 +42,8 @@ public:
     [[nodiscard]] inline std::string getWeatherOffice() const { return weatherNwsOffice; }
     [[nodiscard]] inline std::string getWeatherGridX() const { return weatherNwsGridX; }
     [[nodiscard]] inline std::string getWeatherGridY() const { return weatherNwsGridY; }
+
+    [[nodiscard]] inline std::string getDisplayTty() const { return displayTty; }
 
     static AppConfig Load();
     static AppConfig Load(std::string path);
