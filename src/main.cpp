@@ -5,7 +5,7 @@
 #include <src/app/config/ConfigFileNotFoundException.h>
 
 int main() {
-    std::cout << "Tidal version " << tidal_VERSION_MAJOR << "." << tidal_VERSION_MINOR << std::endl;
+    std::cout << "Tidal version " << tidal_VERSION_MAJOR << "." << tidal_VERSION_MINOR << "." << tidal_VERSION_PATCH << std::endl;
 
     Application application;
 

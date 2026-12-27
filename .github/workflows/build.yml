@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [master]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -26,6 +27,24 @@ jobs:
     steps:
       - name: Checkout tidal
         uses: actions/checkout@v7
+
+      # The version comes from project(tidal VERSION x.y.z) in CMakeLists.txt.
+      # A release tag must be exactly v<that version>, so the binary reports the right version.
+      - name: Determine version
+        id: version
+        run: |
+          version=$(sed -nE 's/^project\(tidal VERSION ([0-9]+\.[0-9]+\.[0-9]+)\)$/\1/p' CMakeLists.txt)
+          [ -n "$version" ] || { echo "::error::Could not read a x.y.z version from CMakeLists.txt"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            [ "$GITHUB_REF_NAME" = "v$version" ] || {
+              echo "::error::Tag $GITHUB_REF_NAME does not match CMakeLists.txt version $version"; exit 1; }
+            package="tidal-$version-aarch64"
+          else
+            package="tidal-$version-${GITHUB_SHA::7}-aarch64"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+          echo "Version $version, package $package"
 
       - name: Checkout lunar
         uses: actions/checkout@v7
@@ -80,12 +99,55 @@ jobs:
           TZ: America/Los_Angeles
         run: ./build/tests/tests
 
-      - name: Upload binary
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      # A tarball keeps the executable bit, which upload-artifact's zip would drop.
+      # tidal reads tidal.config from its working directory, so they ship together.
+      - name: Package
+        if: github.event_name == 'push'
+        env:
+          PACKAGE: ${{ steps.version.outputs.package }}
+        run: |
+          mkdir -p "dist/$PACKAGE"
+          install -m 755 build/tidal "dist/$PACKAGE/tidal"
+          install -m 644 tidal.config "dist/$PACKAGE/tidal.config"
+          tar -C dist -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
+          (cd dist && sha256sum "$PACKAGE.tar.gz" > "$PACKAGE.tar.gz.sha256")
+          cat "dist/$PACKAGE.tar.gz.sha256"
+
+      - name: Upload package
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
-          name: tidal-aarch64-${{ github.sha }}
+          name: ${{ steps.version.outputs.package }}
           path: |
-            build/tidal
-            tidal.config
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
           if-no-files-found: error
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      package: ${{ steps.version.outputs.package }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download package
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.build.outputs.package }}
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE: ${{ needs.build.outputs.package }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/$PACKAGE.tar.gz" "dist/$PACKAGE.tar.gz.sha256" \
+            --verify-tag \
+            --title "tidal $GITHUB_REF_NAME" \
+            --generate-notes
