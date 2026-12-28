@@ -69,6 +69,9 @@ TimeSeriesDataPoint WeatherPredictions::LowestTemperature() {
 void WeatherPredictions::PadMissingValues() {
     for( const auto& listName : WeatherCommon::PredictionKeys) {
         auto items = this->predictions[listName];
+        if(items.empty()) {
+            continue;
+        }
         auto head = items.front();
         auto missing = head.getTimestamp().tm_hour - 1;
         for(missing; missing >= 0; missing--) {
