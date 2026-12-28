@@ -92,11 +92,8 @@ jobs:
       - name: Build tidal
         run: cmake --build build -j
 
-      # RawWeatherDatum converts UTC to local time; the tests expect Pacific time
-      # (the tide station's zone), but runners default to UTC.
+      # The tests pin their own time zone (tests/TimeZoneListener.cpp), so the runner's UTC doesn't matter.
       - name: Run tests
-        env:
-          TZ: America/Los_Angeles
         run: ./build/tests/tests
 
       # A tarball keeps the executable bit, which upload-artifact's zip would drop.

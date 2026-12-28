@@ -74,5 +74,30 @@ TEST_CASE("RunLengthEncoding") {
             REQUIRE(RunLengthEncoding::Decode(input).at(8).getTimestamp().tm_hour == 8);
             REQUIRE(RunLengthEncoding::Decode(input).at(8).getValue() == 20.0);
         }
+
+        SECTION("Across fall back, each hour is a real hour") {
+            auto input = std::vector<RawWeatherDatum> {
+                RawWeatherDatum::Build("2026-11-01T07:00:00+00:00/PT4H", 0.0)   // 00:00 PDT for 4 hours
+            };
+            auto decoded = RunLengthEncoding::Decode(input);
+
+            REQUIRE(decoded.size() == 4);
+            REQUIRE((decoded.at(0).getTimestamp().tm_hour == 0 && decoded.at(0).getTimestamp().tm_isdst == 1));
+            REQUIRE((decoded.at(1).getTimestamp().tm_hour == 1 && decoded.at(1).getTimestamp().tm_isdst == 1));
+            REQUIRE((decoded.at(2).getTimestamp().tm_hour == 1 && decoded.at(2).getTimestamp().tm_isdst == 0));
+            REQUIRE((decoded.at(3).getTimestamp().tm_hour == 2 && decoded.at(3).getTimestamp().tm_isdst == 0));
+        }
+
+        SECTION("Across spring forward, 02:00 is skipped") {
+            auto input = std::vector<RawWeatherDatum> {
+                RawWeatherDatum::Build("2026-03-08T08:00:00+00:00/PT3H", 0.0)   // 00:00 PST for 3 hours
+            };
+            auto decoded = RunLengthEncoding::Decode(input);
+
+            REQUIRE(decoded.size() == 3);
+            REQUIRE(decoded.at(0).getTimestamp().tm_hour == 0);
+            REQUIRE(decoded.at(1).getTimestamp().tm_hour == 1);
+            REQUIRE(decoded.at(2).getTimestamp().tm_hour == 3);
+        }
     }
 }
