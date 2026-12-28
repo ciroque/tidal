@@ -61,12 +61,17 @@ void DisplayManager::Render(DisplayData displayData) {
     int oldx2 = -10, oldy2 = 530;	/*Used for rendering temperature level lines*/
     int oldx3 = -10, oldy3 = 470;	/*Used for rendering percieved temperature level lines*/
     char stringBuf[64];	/*Buffer for writing strings to*/
-    float curLevel;	/*Current tide level*/
-    float curTemp;	/*Current temperature*/
+    float curLevel = 0.0f;	/*Current tide level*/
+    float curTemp = 0.0f;	/*Current temperature*/
     float highestTideLevel = displayData.highestTideLevel.getValue();
     float lowestTideLevel = displayData.lowestTideLevel.getValue();
     float highestTemperature = displayData.highestTemperature.getValue();
     float lowestTemperature = displayData.lowestTemperature.getValue();
+    /*Ranges used to scale the charts; 1 when every value is the same, to avoid dividing by zero*/
+    float tideLevelRange = highestTideLevel - lowestTideLevel;
+    if(tideLevelRange == 0) tideLevelRange = 1;
+    float temperatureRange = highestTemperature - lowestTemperature;
+    if(temperatureRange == 0) temperatureRange = 1;
 
     /*Background rendering*/
     horizontalLine(buffer, 0, 1024, 170, 0x0000FF);
@@ -108,7 +113,7 @@ void DisplayManager::Render(DisplayData displayData) {
 	    auto tideData = tdat.value();	/*Easy accessor*/
 	    float level = tideData.getValue();
 	    auto time = tideData.getTimestamp();
-	    float level_normal = (level - lowestTideLevel) / (highestTideLevel - lowestTideLevel);
+	    float level_normal = (level - lowestTideLevel) / tideLevelRange;
 	    int ypoint = 350 - level_normal * 128; 	/*Y coord of tide level on-screen*/
 	    int xpoint = channelPos + tidePointSpacing * tdat.index();	/*Same as above but for x*/
 	    drawline(buffer, oldx, oldy, xpoint, ypoint, 0x8080FF);
@@ -147,7 +152,7 @@ void DisplayManager::Render(DisplayData displayData) {
 	for(auto temp : temps | indexed()){
 	    auto temperature = temp.value();
 	    double celsius = temperature.getValue();
-	    float celsius_normal = (celsius - lowestTemperature) / (highestTemperature - lowestTemperature);
+	    float celsius_normal = (celsius - lowestTemperature) / temperatureRange;
 	    int ypoint = 670 - celsius_normal * 130;	/*Y coord of temperature level on-screen*/
 	    int xpoint = channelPos + tempsPointSpacing * temp.index();	/*Same as above but for x*/
 	    drawline(buffer, oldx2, oldy2, xpoint, ypoint, 0xF08000);
@@ -160,7 +165,7 @@ void DisplayManager::Render(DisplayData displayData) {
 	    auto temperature = temp.value();
 	    auto time = temperature.getTimestamp();
 	    double celsius = temperature.getValue();
-	    float celsius_normal = (celsius - lowestTemperature) / (highestTemperature - lowestTemperature);
+	    float celsius_normal = (celsius - lowestTemperature) / temperatureRange;
 	    int ypoint = 670 - celsius_normal * 130;	/*Y coord of temperature level on-screen*/
 	    int xpoint = channelPos + apparentTempsPointSpacing * temp.index();	/*Same as above but for x*/
 	    drawline(buffer, oldx3, oldy3, xpoint, ypoint, 0x80F000);
