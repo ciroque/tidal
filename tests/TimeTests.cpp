@@ -94,4 +94,14 @@ TEST_CASE("Time") {
             REQUIRE(Time::ParseUtcTimestamp("2026-07-15T20:00:00+00:00").tm_hour == 13);   // PDT, UTC-7
         }
     }
+
+    SECTION("SecondsToNextHour") {
+        REQUIRE(Time::SecondsToNextHour(LocalTime(6, 1, 14, 0)) == 3600);
+        REQUIRE(Time::SecondsToNextHour(LocalTime(6, 1, 14, 59)) == 60);
+    }
+
+    SECTION("FormatDate") {
+        REQUIRE(Time::FormatDate(LocalTime(3, 8, 0)) == "20260308");
+        REQUIRE(Time::FormatDate(Time::GetDay(LocalTime(12, 31, 0), 1)) == "20270101");
+    }
 }

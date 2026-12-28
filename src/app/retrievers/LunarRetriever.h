@@ -6,16 +6,18 @@
 #define TIDAL_LUNARRETRIEVER_H
 
 #include <src/app/models/lunar/LunarData.h>
+#include <ctime>
 #include <vector>
 #include <src/app/config/AppConfig.h>
 
 class LunarRetriever {
 public:
-    explicit LunarRetriever(AppConfig *config);
+    LunarRetriever(AppConfig *config, const tm& now);
     std::vector<LunarData> Retrieve();
 
 private:
     AppConfig *config;
+    tm now;
 };
 
 #endif //TIDAL_LUNARRETRIEVER_H

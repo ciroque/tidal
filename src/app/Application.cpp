@@ -48,13 +48,16 @@ void Application::HourlyUpdate() {
         auto dataManager = Predictions(&config);
 
         while(true) {
-            auto displayData = dataManager.BuildDisplayData();
+            auto now = Time::GetLocalTime();
+            auto displayData = dataManager.BuildDisplayData(now);
             LogHourlyUpdateToConsole(displayData);
 
             Application::DisplayMgr.Render(displayData);
 
-            unsigned int secondsToNextHour = Time::SecondsToNextHour();
-            DisplaySecondsToNextUpdate(secondsToNextHour);
+            // Read the clock again: the sleep has to start from when rendering finished.
+            auto renderedAt = Time::GetLocalTime();
+            unsigned int secondsToNextHour = Time::SecondsToNextHour(renderedAt);
+            DisplaySecondsToNextUpdate(secondsToNextHour, renderedAt);
             sleep(secondsToNextHour);
         }
     } catch(std::exception& ex) {
@@ -66,8 +69,7 @@ void Application::LogHourlyUpdateToConsole(const DisplayData &displayData) {
     std::cout << "HourlyUpdate: hour: " << displayData.hour << std::endl;
 }
 
-void Application::DisplaySecondsToNextUpdate(unsigned int secondsToNextHour) {
-    auto lt = Time::GetLocalTime();
+void Application::DisplaySecondsToNextUpdate(unsigned int secondsToNextHour, const tm& lt) {
     std::cout
         << secondsToNextHour
         << " seconds from "

@@ -16,7 +16,7 @@ private:
 
 public:
     explicit Predictions(AppConfig *config);
-    DisplayData BuildDisplayData();
+    DisplayData BuildDisplayData(const tm& now);
 };
 
 #endif //TIDAL_PREDICTIONS_H
