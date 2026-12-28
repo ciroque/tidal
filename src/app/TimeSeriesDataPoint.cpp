@@ -13,6 +13,6 @@ TimeSeriesDataPoint::TimeSeriesDataPoint(const tm timestamp, double value) {
 }
 
 TimeSeriesDataPoint::TimeSeriesDataPoint(const std::string& timestamp, double value) {
-    strptime(timestamp.c_str(), "%Y-%m-%d %H:%M", &this->timestamp);
+    this->timestamp = Time::ParseLocalTimestamp(timestamp);
     this->value = value;
 }

@@ -59,4 +59,39 @@ TEST_CASE("Time") {
             REQUIRE((day.tm_mon == 9 && day.tm_mday == 31));
         }
     }
+
+    SECTION("AddHours") {
+        SECTION("Crosses midnight") {
+            auto t = Time::AddHours(LocalTime(12, 31, 22), 3);
+            REQUIRE((t.tm_year == 2027 - 1900 && t.tm_mon == 0 && t.tm_mday == 1 && t.tm_hour == 1));
+        }
+
+        SECTION("Counts real hours across the November change") {
+            auto start = Time::ParseUtcTimestamp("2026-11-01T07:00:00+00:00");   // 00:00 PDT
+            auto pdt = Time::AddHours(start, 1);
+            auto pst = Time::AddHours(start, 2);
+
+            REQUIRE((pdt.tm_hour == 1 && pdt.tm_isdst == 1));
+            REQUIRE((pst.tm_hour == 1 && pst.tm_isdst == 0));
+        }
+    }
+
+    SECTION("ParseLocalTimestamp") {
+        auto t = Time::ParseLocalTimestamp("2021-08-12 13:00");
+
+        REQUIRE((t.tm_year == 2021 - 1900 && t.tm_mon == 7 && t.tm_mday == 12));
+        REQUIRE((t.tm_hour == 13 && t.tm_min == 0));
+    }
+
+    SECTION("ParseUtcTimestamp") {
+        SECTION("Converts to local time, ignoring the offset and duration suffix") {
+            auto t = Time::ParseUtcTimestamp("2021-10-30T12:00:00+00:00/PT1H");
+            REQUIRE((t.tm_mday == 30 && t.tm_hour == 5));   // PDT is UTC-7
+        }
+
+        SECTION("Winter and summer offsets") {
+            REQUIRE(Time::ParseUtcTimestamp("2026-01-15T20:00:00+00:00").tm_hour == 12);   // PST, UTC-8
+            REQUIRE(Time::ParseUtcTimestamp("2026-07-15T20:00:00+00:00").tm_hour == 13);   // PDT, UTC-7
+        }
+    }
 }

@@ -18,7 +18,6 @@ private:
     int recurrence;
 
     static int DetermineRecurrence(const std::string& validTime);
-    static tm AdjustTime(const std::string& validTime);
 
 public:
     RawWeatherDatum() : TimeSeriesDataPoint(), recurrence(1) { }

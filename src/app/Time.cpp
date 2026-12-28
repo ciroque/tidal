@@ -42,3 +42,27 @@ tm Time::GetDay(const tm& from, int daysFromToday) {
     today.tm_sec = 0;
     return today;
 }
+
+tm Time::AddHours(const tm& time, int hours) {
+    tm result = time;
+    result.tm_hour += hours;
+    std::mktime(&result);
+    return result;
+}
+
+tm Time::ParseLocalTimestamp(const std::string& timestamp) {
+    tm result{};
+    strptime(timestamp.c_str(), "%Y-%m-%d %H:%M", &result);
+    return result;
+}
+
+tm Time::ParseUtcTimestamp(const std::string& timestamp) {
+    // mktime reads the UTC fields as local time; adding back the local UTC offset at that instant
+    // gives the real time, which localtime then expresses in local time.
+    tm result{.tm_isdst = -1};
+    strptime(timestamp.c_str(), "%Y-%m-%dT%H:%M", &result);
+    time_t calTime = mktime(&result);
+    auto offset = std::localtime(&calTime)->tm_gmtoff - std::gmtime(&calTime)->tm_gmtoff;
+    calTime += offset;
+    return *localtime(&calTime);
+}
