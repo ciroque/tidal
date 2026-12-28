@@ -75,7 +75,9 @@ add_executable(tidal
         src/app/models/weather/RawWeatherDatum.cpp
         src/app/models/weather/RawWeatherDatum.h
         src/app/models/weather/RunLengthEncoding.cpp
-        src/app/models/weather/RunLengthEncoding.h src/app/models/utils/TimeSeries.cpp src/app/models/utils/TimeSeries.h)
+        src/app/models/weather/RunLengthEncoding.h src/app/models/utils/TimeSeries.cpp src/app/models/utils/TimeSeries.h
+        src/app/models/utils/TimeSeriesBackFill.cpp
+        src/app/models/utils/TimeSeriesBackFill.h)
 
 include_directories(${Boost_INCLUDE_DIR})
 target_include_directories(tidal PUBLIC

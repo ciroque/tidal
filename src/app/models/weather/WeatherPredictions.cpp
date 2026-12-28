@@ -8,6 +8,7 @@
 #include "WeatherParser.h"
 #include "RunLengthEncoding.h"
 #include "src/app/models/utils/TimeSeries.h"
+#include "src/app/models/utils/TimeSeriesBackFill.h"
 
 WeatherPredictions::WeatherPredictions(const WeatherRetriever &retriever) : retriever(retriever) { }
 
@@ -19,7 +20,7 @@ WeatherPredictions WeatherPredictions::Load() {
     }
 
     UnrollEncoding(rawPredictions);
-    PadMissingValues();
+    BackFillMissingValues();
 
     return *this;
 }
@@ -64,23 +65,10 @@ TimeSeriesDataPoint WeatherPredictions::LowestTemperature() {
     return TimeSeries::MinValue(this->predictions["temperature"]);
 }
 
-// The use of std::vector::insert here is reasonably inefficient, but shouldn't be a problem. Sometime in the future
-// if someone is bored go ahead and fix it. Possibly just spin up a new vector and copy the values over...?
-void WeatherPredictions::PadMissingValues() {
-    for( const auto& listName : WeatherCommon::PredictionKeys) {
-        auto items = this->predictions[listName];
-        if(items.empty()) {
-            continue;
-        }
-        auto head = items.front();
-        auto missing = head.getTimestamp().tm_hour - 1;
-        for(missing; missing >= 0; missing--) {
-            auto padTimestamp = head.getTimestamp();
-            padTimestamp.tm_hour = missing;
-            TimeSeriesDataPoint pad = TimeSeriesDataPoint(padTimestamp, head.getValue());
-            items.insert(items.begin(), pad);
-        }
-        this->predictions[listName].clear();
-        this->predictions[listName] = items;
+// The forecast starts at the current hour, so today's earlier hours are missing. Fill them in from the
+// same hours on the following days, so today's charts start at midnight like the other days.
+void WeatherPredictions::BackFillMissingValues() {
+    for(const auto& listName : WeatherCommon::PredictionKeys) {
+        this->predictions[listName] = TimeSeriesBackFill::WithHourlyAverage(this->predictions[listName]);
     }
 }
