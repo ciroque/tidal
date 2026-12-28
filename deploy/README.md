@@ -7,7 +7,7 @@ so kernel, network and login text can't draw over the display.
 ## Install or upgrade
 
 ```sh
-VERSION=0.3.0   # the release to install
+VERSION=0.3.1   # the release to install
 sudo mkdir -p /opt/tidal
 curl -fsSL "https://github.com/ciroque/tidal/releases/download/v$VERSION/tidal-$VERSION-aarch64.tar.gz" \
   | sudo tar -xz -C /opt/tidal --strip-components=1
