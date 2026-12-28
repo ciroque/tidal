@@ -2,3 +2,4 @@
 #define tidal_VERSION_MAJOR @tidal_VERSION_MAJOR@
 #define tidal_VERSION_MINOR @tidal_VERSION_MINOR@
 #define tidal_VERSION_PATCH @tidal_VERSION_PATCH@
+#define tidal_VERSION "@tidal_VERSION@"
