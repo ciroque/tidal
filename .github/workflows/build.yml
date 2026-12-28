@@ -100,7 +100,7 @@ jobs:
         run: ./build/tests/tests
 
       # A tarball keeps the executable bit, which upload-artifact's zip would drop.
-      # tidal reads tidal.config from its working directory, so they ship together.
+      # tidal reads tidal.config from its working directory, so they ship together, with the systemd unit.
       - name: Package
         if: github.event_name == 'push'
         env:
@@ -109,6 +109,8 @@ jobs:
           mkdir -p "dist/$PACKAGE"
           install -m 755 build/tidal "dist/$PACKAGE/tidal"
           install -m 644 tidal.config "dist/$PACKAGE/tidal.config"
+          install -m 644 deploy/tidal.service "dist/$PACKAGE/tidal.service"
+          install -m 644 deploy/README.md "dist/$PACKAGE/README.md"
           tar -C dist -czf "dist/$PACKAGE.tar.gz" "$PACKAGE"
           (cd dist && sha256sum "$PACKAGE.tar.gz" > "$PACKAGE.tar.gz.sha256")
           cat "dist/$PACKAGE.tar.gz.sha256"

@@ -10,6 +10,7 @@
 #include <src/app/models/Predictions.h>
 
 #include "Application.h"
+#include "ConsoleGraphicsMode.h"
 #include "Time.h"
 #include "src/app/retrievers/LunarRetriever.h"
 #include "src/app/retrievers/TideRetriever.h"
@@ -23,6 +24,11 @@ Application::~Application() = default;
 void Application::Run() {
     LoadConfig();
     RegisterSignalHandlers();
+#ifndef XTESTING
+    // Frames go to the real framebuffer, so keep the text console from drawing over them.
+    // Skipped for XTESTING builds, which write to /tmp/fb and shouldn't blank the developer's console.
+    ConsoleGraphicsMode::Enter(config.getDisplayTty());
+#endif
     std::thread hourly (&Application::HourlyUpdate, this);
     hourly.join();
 }
