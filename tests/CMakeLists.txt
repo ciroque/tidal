@@ -5,6 +5,7 @@ add_executable(
         AppConfigTests.cpp
         RawWeatherDatumTests.cpp
         RunLengthEncodingTests.cpp
+        TideDataParserTests.cpp
         TimeSeriesBackFillTests.cpp
         TimeSeriesTests.cpp
         ../src/app/Time.cpp
@@ -13,6 +14,7 @@ add_executable(
         ../src/app/config/ConfigFileNotFoundException.cpp
         ../src/app/config/ConfigReader.cpp
         ../src/app/config/ConfigurationException.cpp
+        ../src/app/models/tide/TideDataParser.cpp
         ../src/app/models/utils/TimeSeries.cpp
         ../src/app/models/weather/RawWeatherDatum.cpp
         ../src/app/models/weather/RunLengthEncoding.cpp
