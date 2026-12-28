@@ -3,6 +3,7 @@
 //
 
 #include "Retriever.h"
+#include "TidalConfig.h"
 
 #include <iostream>
 #include <string>
@@ -10,7 +11,6 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
 #include <boost/beast/ssl.hpp>
-#include <boost/beast/version.hpp>
 #include <boost/asio/connect.hpp>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/asio/ssl/error.hpp>
@@ -21,6 +21,11 @@ namespace http = beast::http;   // from <boost/beast/http.hpp>
 namespace net = boost::asio;    // from <boost/asio.hpp>
 namespace ssl = net::ssl;       // from <boost/asio/ssl.hpp>
 using tcp = net::ip::tcp;       // from <boost/asio/ip/tcp.hpp>
+
+namespace {
+    // NWS asks API clients to identify themselves in the User-Agent.
+    const char* const USER_AGENT = "ciroque/tidal " tidal_VERSION;
+}
 
 std::string Retriever::Retrieve(std::string host, std::string port, std::string target) {
     std::string response = "{}";
@@ -53,7 +58,7 @@ std::string Retriever::Retrieve(std::string host, std::string port, std::string 
 
         http::request<http::string_body> req{http::verb::get, target, version};
         req.set(http::field::host, host);
-        req.set(http::field::user_agent, BOOST_BEAST_VERSION_STRING);
+        req.set(http::field::user_agent, USER_AGENT);
 
         http::write(stream, req);
 
