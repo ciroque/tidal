@@ -22,7 +22,7 @@ tidal is C++20 built with CMake. It needs:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-TZ=America/Los_Angeles ./build/tests/tests   # the weather tests expect Pacific time
+./build/tests/tests   # runs in Pacific time whatever the machine's time zone
 ```
 
 By default tidal draws to `/dev/fb0`. Configure with `-DTIDAL_XTESTING=ON` to write frames to `/tmp/fb` instead,

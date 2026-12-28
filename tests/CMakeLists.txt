@@ -8,6 +8,7 @@ add_executable(
         TideDataParserTests.cpp
         TimeSeriesBackFillTests.cpp
         TimeSeriesTests.cpp
+        TimeZoneListener.cpp
         ../src/app/Time.cpp
         ../src/app/TimeSeriesDataPoint.cpp
         ../src/app/config/AppConfig.cpp

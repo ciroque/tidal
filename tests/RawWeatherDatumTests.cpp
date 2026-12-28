@@ -36,5 +36,23 @@ TEST_CASE("RawWeatherDatum") {
             REQUIRE(rwd.GetTimestamp().tm_hour == 20);
             REQUIRE(rwd.GetTimestamp().tm_mday == 29);
         }
+
+        SECTION("Fall back: 01:00 happens twice, first in PDT then in PST") {
+            auto pdt = RawWeatherDatum::Build("2026-11-01T08:00:00+00:00/PT1H", 0.0).GetTimestamp();
+            auto pst = RawWeatherDatum::Build("2026-11-01T09:00:00+00:00/PT1H", 0.0).GetTimestamp();
+            auto after = RawWeatherDatum::Build("2026-11-01T10:00:00+00:00/PT1H", 0.0).GetTimestamp();
+
+            REQUIRE((pdt.tm_hour == 1 && pdt.tm_isdst == 1));
+            REQUIRE((pst.tm_hour == 1 && pst.tm_isdst == 0));
+            REQUIRE((after.tm_hour == 2 && after.tm_isdst == 0));
+        }
+
+        SECTION("Spring forward: 02:00 doesn't exist") {
+            auto before = RawWeatherDatum::Build("2026-03-08T09:00:00+00:00/PT1H", 0.0).GetTimestamp();
+            auto after = RawWeatherDatum::Build("2026-03-08T10:00:00+00:00/PT1H", 0.0).GetTimestamp();
+
+            REQUIRE((before.tm_hour == 1 && before.tm_isdst == 0));
+            REQUIRE((after.tm_hour == 3 && after.tm_isdst == 1));
+        }
     }
 }
