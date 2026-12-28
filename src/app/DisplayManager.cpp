@@ -2,6 +2,7 @@
 // Created by swagner on 10/3/20.
 //
 
+#include <cmath>
 #include "DisplayManager.h"
 #include "graphLib.h"
 #include "src/app/models/DisplayData.h"
@@ -80,6 +81,31 @@ void DisplayManager::Render(DisplayData displayData) {
     horizontalLine(buffer, 0, 1024, 488, 0xC00808);
     horizontalLine(buffer, 0, 1024, 540, 0xC00808);
     horizontalLine(buffer, 0, 1024, 670, 0xC00808);
+
+    /*Temperature gridlines: 2-4 round Fahrenheit values across the week's range, drawn before the
+      curves so the curves stay on top. Same scaling as the curves: 670 is the week's lowest, 540 its highest*/
+    float lowestFahrenheit = lowestTemperature * 9 / 5 + 32;
+    float highestFahrenheit = highestTemperature * 9 / 5 + 32;
+    const int gridSteps[] = {1, 2, 5, 10, 20, 50};
+    int gridStep = 1;
+    for(int step : gridSteps){
+	gridStep = step;
+	if(std::floor(highestFahrenheit / step) - std::ceil(lowestFahrenheit / step) + 1 <= 4) break;
+    }
+    for(int fahrenheit = (int)std::ceil(lowestFahrenheit / gridStep) * gridStep; fahrenheit <= highestFahrenheit; fahrenheit += gridStep){
+	float celsius = (fahrenheit - 32) * 5.0f / 9.0f;
+	int ypoint = 670 - (celsius - lowestTemperature) / temperatureRange * 130;
+	horizontalLine(buffer, 0, 1024, ypoint, 0x604040);
+	std::snprintf(stringBuf, sizeof(stringBuf), "%dF", fahrenheit);
+	int labelY = ypoint - 9 > 541 ? ypoint - 9 : ypoint + 2;	/*Above the line, or below it at the top edge*/
+	drawString(buffer, stringBuf, 3, labelY, 0xA06060);
+    }
+
+    /*Temperature legend*/
+    horizontalLine(buffer, 874, 889, 724, 0xF08000);
+    drawString(buffer, "temp", 894, 720, 0xF08000);
+    horizontalLine(buffer, 949, 964, 724, 0x80F000);
+    drawString(buffer, "feels", 969, 720, 0x80F000);
 
     for(auto prediction : displayData.dailyPredictions | indexed()) {
 	int channelPos = prediction.index() * channelWidth;	/*Current channel position*/
