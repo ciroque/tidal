@@ -3,6 +3,7 @@
 //
 
 #include "RawWeatherDatum.h"
+#include "../../Time.h"
 
 #include <string>
 
@@ -27,18 +28,9 @@ int RawWeatherDatum::DetermineRecurrence(const std::string& validTime) {
     return hours;
 }
 
-tm RawWeatherDatum::AdjustTime(const std::string& validTime){
-    tm timestamp{.tm_isdst = -1};
-    strptime(validTime.c_str(), "%Y-%m-%dT%H:%M", &timestamp);
-    time_t calTime = mktime(&timestamp);
-    auto offset = std::localtime(&calTime)->tm_gmtoff - std::gmtime(&calTime)->tm_gmtoff;
-    calTime += offset;
-    return *localtime(&calTime);
-}
-
 RawWeatherDatum RawWeatherDatum::Build(const std::string& validTime, double value) {
     int recurrence = DetermineRecurrence(validTime);
-    auto timestamp = AdjustTime(validTime);
+    auto timestamp = Time::ParseUtcTimestamp(validTime);
     return {
         timestamp,
         recurrence,
