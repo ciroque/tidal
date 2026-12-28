@@ -17,6 +17,12 @@ static inline float CircEquat(float rsqr, float x)
 	return sqrt(rsqr - (x * x));
 }
 
+/*Temperatures arrive from NWS in Celsius and are shown in Fahrenheit*/
+static inline float CelsiusToFahrenheit(float celsius)
+{
+	return celsius * 9 / 5 + 32;
+}
+
 void DisplayManager::DrawMoonPhase(float centerx, float centery, float radius, float phase)
 {
     radius *= SCALEFACTOR;
@@ -84,8 +90,8 @@ void DisplayManager::Render(DisplayData displayData) {
 
     /*Temperature gridlines: 2-4 round Fahrenheit values across the week's range, drawn before the
       curves so the curves stay on top. Same scaling as the curves: 670 is the week's lowest, 540 its highest*/
-    float lowestFahrenheit = lowestTemperature * 9 / 5 + 32;
-    float highestFahrenheit = highestTemperature * 9 / 5 + 32;
+    float lowestFahrenheit = CelsiusToFahrenheit(lowestTemperature);
+    float highestFahrenheit = CelsiusToFahrenheit(highestTemperature);
     const int gridSteps[] = {1, 2, 5, 10, 20, 50};
     int gridStep = 1;
     for(int step : gridSteps){
@@ -208,12 +214,12 @@ void DisplayManager::Render(DisplayData displayData) {
 
 	/*Prints highest temperature and time*/
 	drawString(buffer, "high:", channelPos + 5, 500, 0xC00808);
-	std::snprintf(stringBuf, sizeof(stringBuf), "%.2fC @ %02d00", highTemp, highTempTime.tm_hour);
+	std::snprintf(stringBuf, sizeof(stringBuf), "%.1fF @ %02d00", CelsiusToFahrenheit(highTemp), highTempTime.tm_hour);
 	drawString(buffer, stringBuf, channelPos + 5, 510, 0xC00808);
 
 	/*Prints lowest temperature and time*/
 	drawString(buffer, "low:", channelPos + 5, 520, 0xC00808);
-	std::snprintf(stringBuf, sizeof(stringBuf), "%.2fC @ %02d00", lowTemp, lowTempTime.tm_hour);
+	std::snprintf(stringBuf, sizeof(stringBuf), "%.1fF @ %02d00", CelsiusToFahrenheit(lowTemp), lowTempTime.tm_hour);
 	drawString(buffer, stringBuf, channelPos + 5, 530, 0xC00808);
 
 //	std::puts("Daily precipitation probabilities");
@@ -281,7 +287,7 @@ void DisplayManager::Render(DisplayData displayData) {
     drawline(buffer, xoffset, 700, xoffset - 5, 705, 0xFFFFFF);
 
     /*Prints current temperature*/
-    std::snprintf(stringBuf, sizeof(stringBuf), "cur: %.2fC\'", curTemp);
+    std::snprintf(stringBuf, sizeof(stringBuf), "cur: %.1fF", CelsiusToFahrenheit(curTemp));
     strOff = strlen(stringBuf) * 5;
     strOff = xoffset < strOff ? xoffset - 5 : strOff;
     drawString(buffer, stringBuf, xoffset - strOff, 720, 0xC00808);
