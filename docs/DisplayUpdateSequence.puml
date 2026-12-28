@@ -3,44 +3,64 @@
 
 autonumber
 
-Application -> DataManager : BuildDisplayData()
+Application -> Predictions : BuildDisplayData()
 
-DataManager -> LunarRetriever : retrieve
-DataManager <- LunarRetriever : LunarData
+Predictions -> LunarPredictions : Load
+LunarPredictions -> LunarRetriever : Retrieve
+LunarPredictions <- LunarRetriever : std::vector<LunarData>
 
-DataManager -> TideRetriever : retrieve
-DataManager <- TideRetriever : TideData
+Predictions -> TidePredictions : Load
+TidePredictions -> TideRetriever : Retrieve
+TidePredictions <- TideRetriever : JSON
+TidePredictions -> TideDataParser : Parse
+TidePredictions <- TideDataParser : std::vector<TimeSeriesDataPoint>
 
-DataManager -> WeatherRetriever : retrieve
-DataManager <- WeatherRetriever : AggregateWeatherData
+Predictions -> WeatherPredictions : Load
+WeatherPredictions -> WeatherRetriever : Retrieve
+WeatherPredictions <- WeatherRetriever : JSON
+WeatherPredictions -> WeatherParser : Parse
+WeatherPredictions <- WeatherParser : RawWeatherDatum per forecast key
+WeatherPredictions -> RunLengthEncoding : Decode
+note right: one value per hour
+WeatherPredictions -> TimeSeriesBackFill : WithHourlyAverage
+note right: fill today's earlier hours
 
-Application <- DataManager : DisplayData
+loop daysToDisplay times
+    Predictions -> TidePredictions : ForDate(date)
+    Predictions <- TidePredictions : TideData
+    Predictions -> WeatherPredictions : ForDate(date)
+    Predictions <- WeatherPredictions : WeatherData
+end
+
+Application <- Predictions : DisplayData
 
 Application -> DisplayManager : Render(DisplayData)
     loop for each DailyPrediction
 
-
         group Displaying Lunar Data
-            DisplayManager -> DailyPrediction : lunarData.visible
-            note right: Need to confirm this with Christopher
+            DisplayManager -> DailyPrediction : lunarData.phase, lunarData.visible
             DisplayManager -> graphLib : render
         end
 
         group Displaying Tide Data
             DisplayManager -> DailyPrediction : tideData.highestLevel
             DisplayManager -> DailyPrediction : tideData.lowestLevel
-            DisplayManager -> DailyPrediction : tidaData.predictions
-            loop for each prediction (TimeSeriesDatum)
+            DisplayManager -> DailyPrediction : tideData.tideLevels
+            loop for each level (TimeSeriesDataPoint)
                 DisplayManager -> graphLib : render
             end
         end
 
-
         group Displaying Weather Data
-            DisplayManager -> DailyPrediction : weatherData.highTemp
-            DisplayManager -> DailyPrediction : weatherData.lowTemp
-            DisplayManager -> graphLib : render
+            DisplayManager -> DailyPrediction : weatherData.highTemperature
+            DisplayManager -> DailyPrediction : weatherData.lowTemperature
+            DisplayManager -> DailyPrediction : weatherData.temperatures, apparentTemperatures
+            loop for each temperature (TimeSeriesDataPoint)
+                DisplayManager -> graphLib : render
+            end
         end
     end
+DisplayManager -> DisplayManager : CopyBuffer
+note right: write the frame to /dev/fb0
 
 @enduml
