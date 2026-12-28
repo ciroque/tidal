@@ -21,7 +21,8 @@ public:
         TimeSeriesDataPoint highestTideLevel,
         TimeSeriesDataPoint lowestTideLevel,
         TimeSeriesDataPoint highestTemperature,
-        TimeSeriesDataPoint lowestTemperature);
+        TimeSeriesDataPoint lowestTemperature,
+        unsigned int hour);
 
     unsigned int hour;
 

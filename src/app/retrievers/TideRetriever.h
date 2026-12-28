@@ -16,16 +16,18 @@
 #ifndef TIDAL_TIDERETRIEVER_H
 #define TIDAL_TIDERETRIEVER_H
 
+#include <ctime>
 #include <src/app/config/AppConfig.h>
 #include "Retriever.h"
 
 class TideRetriever : Retriever {
 public:
-    explicit TideRetriever(AppConfig *config);
+    TideRetriever(AppConfig *config, const tm& now);
     std::string Retrieve();
 
 private:
     AppConfig *config;
+    tm now;
 
     std::string BuildPath();
 };

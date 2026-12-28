@@ -30,7 +30,7 @@ private:
     static void RegisterSignalHandlers();
     static void SignalHandler(int signum);
 
-    static void DisplaySecondsToNextUpdate(unsigned int secondsToNextHour) ;
+    static void DisplaySecondsToNextUpdate(unsigned int secondsToNextHour, const tm& lt) ;
 
     static void LogHourlyUpdateToConsole(const DisplayData &displayData) ;
 };

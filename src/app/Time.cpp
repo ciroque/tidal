@@ -6,26 +6,16 @@
 
 #include <ctime>
 
-unsigned int Time::SecondsToNextHour() {
-    tm localTime = GetLocalTime();
-    unsigned int minutes = 59 - localTime.tm_min;
-    unsigned int seconds = 60 - localTime.tm_sec;
+unsigned int Time::SecondsToNextHour(const tm& now) {
+    unsigned int minutes = 59 - now.tm_min;
+    unsigned int seconds = 60 - now.tm_sec;
     return (minutes * 60) + seconds;
-}
-
-unsigned int Time::HoursNow() {
-    tm localTime = GetLocalTime();
-    return localTime.tm_hour;
 }
 
 tm Time::GetLocalTime() {
     time_t ttime = time(0);
     tm* local_time = localtime(&ttime);
     return *local_time;
-}
-
-tm Time::GetDay(int daysFromToday) {
-    return GetDay(GetLocalTime(), daysFromToday);
 }
 
 tm Time::GetDay(const tm& from, int daysFromToday) {
@@ -65,4 +55,10 @@ tm Time::ParseUtcTimestamp(const std::string& timestamp) {
     auto offset = std::localtime(&calTime)->tm_gmtoff - std::gmtime(&calTime)->tm_gmtoff;
     calTime += offset;
     return *localtime(&calTime);
+}
+
+std::string Time::FormatDate(const tm& date) {
+    char formatted[9];   // YYYYMMDD
+    strftime(formatted, sizeof(formatted), "%Y%m%d", &date);
+    return formatted;
 }

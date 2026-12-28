@@ -19,14 +19,14 @@ Predictions::Predictions(AppConfig *config) {
 // Starting with today, create a DailyPrediction instance and then copy / move
 // the data from the various data lists (LunarData, TideData, and WeatherParser)
 // for that date into the DailyPrediction instance
-DisplayData Predictions::BuildDisplayData() {
-    auto lunarPredictions = LunarPredictions(LunarRetriever(config)).Load();
-    auto tidePredictions =  TidePredictions(TideRetriever(config)).Load();
+DisplayData Predictions::BuildDisplayData(const tm& now) {
+    auto lunarPredictions = LunarPredictions(LunarRetriever(config, now)).Load();
+    auto tidePredictions =  TidePredictions(TideRetriever(config, now)).Load();
     auto weatherPredictions = WeatherPredictions(WeatherRetriever(config)).Load();
     std::vector<DailyPrediction> dailyPredictions;
 
     for(int i = 0; i < config->getDaysToDisplay(); i++) {
-        auto today = Time::GetDay(i);
+        auto today = Time::GetDay(now, i);
         auto lunarData = lunarPredictions.at(i);
         auto tideData = tidePredictions.ForDate(today);
         auto weatherData = weatherPredictions.ForDate(today);
@@ -46,6 +46,7 @@ DisplayData Predictions::BuildDisplayData() {
             highestTideLevel,
             lowestTideLevel,
             highestTemperature,
-            lowestTemperature
+            lowestTemperature,
+            static_cast<unsigned int>(now.tm_hour)
     };
 }

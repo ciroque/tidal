@@ -14,28 +14,17 @@ std::string TideRetriever::Retrieve() {
 }
 
 std::string TideRetriever::BuildPath() {
-    const auto DATE_LENGTH = 10;
-    const auto DATE_FORMAT_STRING = "%Y%m%d";
-    time_t *NO_TIMER = NULL;
-    time_t ttime = time(NO_TIMER);
-    auto local_time = localtime(&ttime);
+    auto start = Time::FormatDate(Time::GetDay(now, 0));
+    auto end = Time::FormatDate(Time::GetDay(now, config->getDaysToDisplay()));
 
-    char start[DATE_LENGTH];
-    char end[DATE_LENGTH];
-
-    strftime(start, DATE_LENGTH, DATE_FORMAT_STRING, local_time);
-    local_time->tm_mday += config->getDaysToDisplay();
-    std::mktime(local_time);
-    strftime(end, DATE_LENGTH, DATE_FORMAT_STRING, local_time);
-
-    std::string params = "&begin_date=" + std::string(start)
-            + "&end_date=" + std::string(end)
+    std::string params = "&begin_date=" + start
+            + "&end_date=" + end
             + "&time_zone=" + config->getTideTimezone()
             + "&station=" + config->getTideStation();
 
     return config->getTideHttpRootPath() + params;
 }
 
-TideRetriever::TideRetriever(AppConfig *config) {
+TideRetriever::TideRetriever(AppConfig *config, const tm& now) : now(now) {
     this->config = config;
 }
