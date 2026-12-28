@@ -58,6 +58,8 @@ add_executable(tidal
         src/app/models/DailyPrediction.h
         src/app/config/ConfigFileNotFoundException.cpp
         src/app/config/ConfigFileNotFoundException.h
+        src/app/config/ConfigurationException.cpp
+        src/app/config/ConfigurationException.h
         src/app/FrameBufferOpenException.cpp
         src/app/FrameBufferOpenException.h
         src/app/models/weather/WeatherData.cpp

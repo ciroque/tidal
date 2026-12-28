@@ -64,6 +64,9 @@ bool ConfigReader::readConfig(const string &filename) {
         throw ConfigFileNotFoundException(filename);
     }
 
+    // Start fresh, so values from a previously read file can't fill in for missing ones.
+    m_ConfigSettingMap.clear();
+
     string line;
     while (getline(inputFile, line)) {
         // Remove comment Lines

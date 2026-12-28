@@ -2,12 +2,17 @@
 # These tests can use the Catch2-provided main
 add_executable(
         tests
+        AppConfigTests.cpp
         RawWeatherDatumTests.cpp
         RunLengthEncodingTests.cpp
         TimeSeriesBackFillTests.cpp
         TimeSeriesTests.cpp
         ../src/app/Time.cpp
         ../src/app/TimeSeriesDataPoint.cpp
+        ../src/app/config/AppConfig.cpp
+        ../src/app/config/ConfigFileNotFoundException.cpp
+        ../src/app/config/ConfigReader.cpp
+        ../src/app/config/ConfigurationException.cpp
         ../src/app/models/utils/TimeSeries.cpp
         ../src/app/models/weather/RawWeatherDatum.cpp
         ../src/app/models/weather/RunLengthEncoding.cpp
