@@ -13,6 +13,8 @@ public:
     static unsigned int SecondsToNextHour();
     static unsigned int HoursNow();
     static tm GetDay(int daysFromToday = 0);
+    // The local date daysFromToday after `from`, at 00:00.
+    static tm GetDay(const tm& from, int daysFromToday);
 };
 
 #endif //TIDAL_TIME_H

@@ -25,7 +25,16 @@ tm Time::GetLocalTime() {
 }
 
 tm Time::GetDay(int daysFromToday) {
-    tm today = GetLocalTime();
+    return GetDay(GetLocalTime(), daysFromToday);
+}
+
+tm Time::GetDay(const tm& from, int daysFromToday) {
+    tm today = from;
+    // Step from noon and let mktime work out DST for the target date. Keeping `from`'s time and DST
+    // flag lands an hour early on dates past a DST change, which from just after midnight is the
+    // previous day.
+    today.tm_hour = 12;
+    today.tm_isdst = -1;
     today.tm_mday += daysFromToday;
     std::mktime(&today);
     today.tm_hour = 0;
