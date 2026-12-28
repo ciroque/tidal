@@ -3,13 +3,16 @@
 
 class TimeSeriesDataPoint {
     timestamp : tm
-    value : float
+    value : double
 }
 
 class DisplayData {
+    hour : unsigned int
     dailyPredictions : std::vector<DailyPrediction>
     highestTideLevel : TimeSeriesDataPoint
     lowestTideLevel : TimeSeriesDataPoint
+    highestTemperature : TimeSeriesDataPoint
+    lowestTemperature : TimeSeriesDataPoint
 }
 
 class DailyPrediction {
@@ -21,23 +24,26 @@ class DailyPrediction {
 
 class LunarData {
     julianDay : int
-    sunPosition : float
-    moonPosition : float
-    visible : float
-    segment : int
+    phase : double
+    segment : Segment
+    visible : double
 }
 
 class TideData {
     highestTideLevel : TimeSeriesDataPoint
     lowestTideLevel : TimeSeriesDataPoint
-    tideLevels : std::vector<TimeSeriesDatum>
+    tideLevels : std::vector<TimeSeriesDataPoint>
 }
 
 class WeatherData {
     highTemperature : TimeSeriesDataPoint
     lowTemperature : TimeSeriesDataPoint
-    temperatures : std::vector<TimeSeriesDatum>
-    apparentTemperatures : std::vector<TimeSeriesDatum>
+    temperatures : std::vector<TimeSeriesDataPoint>
+    apparentTemperatures : std::vector<TimeSeriesDataPoint>
+    precipitationProbabilities : std::vector<TimeSeriesDataPoint>
+    windSpeeds : std::vector<TimeSeriesDataPoint>
+    windGusts : std::vector<TimeSeriesDataPoint>
+    skyCover : std::vector<TimeSeriesDataPoint>
 }
 
 DisplayData "1" o-- "many" DailyPrediction
