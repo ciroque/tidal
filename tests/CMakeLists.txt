@@ -16,6 +16,7 @@ add_executable(
         ../src/app/config/ConfigurationException.cpp
         ../src/app/models/tide/TideDataParser.cpp
         ../src/app/models/utils/TimeSeries.cpp
+        ../src/app/models/utils/TimeSeriesBackFill.cpp
         ../src/app/models/weather/RawWeatherDatum.cpp
         ../src/app/models/weather/RunLengthEncoding.cpp
 )
